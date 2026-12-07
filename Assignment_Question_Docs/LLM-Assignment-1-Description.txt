@@ -1,0 +1,22 @@
+Assignment 1A Submission Channel
+Completion requirements
+Opened Tuesday, 1 December 2026, 100 PM
+Due Saturday, 19 December 2026, 1100 PM
+Assignment 1A— Building & Fine-Tuning a Domain-Specific LLM
+End-to-End Pipeline Continual Pre-Training  to  QLoRA Instruction Fine-Tuning.
+
+Please Note 
+
+Minimum of 300 pages of PDF MUST be used creating the dataset.
+JSONL - Minimum of 40 to 50 quality pairs required.
+• Spot-check 10–15 random pairs. Each response should be a concise answer in your own words, not lifted text.
+
+• Verify your instructions span genuine question types — factual, procedural, comparative — across all source documents.
+
+• If you used an LLM for generation, add this to your prompt Each response must be a concise 1–3 sentence answer in your own words. Do not copy text verbatim.
+
+• Add a minimum response-length filter (≥ 30 words) and flag any single template that appears more than 20% of the time.
+
+• Repetitive templates — 2–3 instruction phrasings cycling across hundreds of pairs, limiting what the model actually learns.
+
+You may use AI assistants, documentation and course resources to support your work, but please use them responsibly. Submitting AI-generated work as is will result in a deduction of marks. Your submission should reflect your own understanding and effort.
