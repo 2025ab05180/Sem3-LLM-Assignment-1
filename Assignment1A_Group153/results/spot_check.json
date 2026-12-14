@@ -1,0 +1,86 @@
+[
+  {
+    "publication": "525",
+    "PDF pages": "2-3",
+    "topic": "constructively received",
+    "instruction": "How does constructive receipt differ from physically collecting a payment?",
+    "response": "Income can be received for tax purposes when it is credited or made available without a substantial restriction. A cash-method taxpayer cannot necessarily shift income into another year merely by delaying collection of an available payment."
+  },
+  {
+    "publication": "17",
+    "PDF pages": "45",
+    "topic": "first payment",
+    "instruction": "If income subject to estimated tax starts later in the year, when should payments begin?",
+    "response": "Identify the payment period in which income first creates an estimated tax obligation and use the deadline for that period. The first installment need not begin in a period before the taxpayer has income subject to estimated tax."
+  },
+  {
+    "publication": "17",
+    "PDF pages": "25",
+    "topic": "joint return",
+    "instruction": "Whose income belongs on a married couple's joint federal return?",
+    "response": "A joint return combines the income and applicable deductions of both spouses rather than reporting only the earnings of the spouse who files the paperwork. Filing jointly generally also makes both responsible for the resulting tax liability."
+  },
+  {
+    "publication": "503",
+    "PDF pages": "7",
+    "topic": "kindergarten",
+    "instruction": "How does the credit distinguish preschool care from school tuition?",
+    "response": "Care below the kindergarten level can qualify if the other work-related requirements are met. The educational cost of kindergarten or a higher grade does not qualify, although separately identifiable care before or after school can qualify."
+  },
+  {
+    "publication": "970",
+    "PDF pages": "23",
+    "topic": "deduction",
+    "instruction": "Why is a lifetime learning credit not equivalent to a deduction of the same dollar amount?",
+    "response": "A deduction reduces the income on which tax is calculated, whereas the credit directly offsets tax subject to its rules. The lifetime learning credit is nonrefundable, so an unused amount does not become a cash refund."
+  },
+  {
+    "publication": "523",
+    "PDF pages": "15",
+    "topic": "selling expenses",
+    "instruction": "Where do a broker's commission and an advertising bill enter the home-sale calculation?",
+    "response": "Include eligible costs directly attributable to the sale among selling expenses and subtract them from the selling price. The result is the amount realized, which must still be compared with adjusted basis to determine gain or loss."
+  },
+  {
+    "publication": "550",
+    "PDF pages": "83",
+    "topic": "reinvested distributions",
+    "instruction": "How should an investor track the holding period of shares acquired by dividend reinvestment?",
+    "response": "Treat each newly acquired lot separately and start counting its holding period the day after its purchase. Reinvestment does not give the new shares the acquisition date of the original shares that produced the dividend."
+  },
+  {
+    "publication": "550",
+    "PDF pages": "28",
+    "topic": "qualified dividends",
+    "instruction": "How do ordinary dividends and qualified dividends differ for federal tax rates?",
+    "response": "Qualified dividends are a subset of ordinary dividends that may receive the preferential rates used for net capital gain. The label depends on meeting the applicable requirements, not merely on receiving a distribution from a corporation."
+  },
+  {
+    "publication": "550",
+    "PDF pages": "82-83",
+    "topic": "holding period",
+    "instruction": "What separates short-term and long-term treatment when ordinary investment stock is sold?",
+    "response": "The distinction generally depends on whether the investor held the stock for more than one year. Count from the day after acquisition through the sale date rather than counting the acquisition date as the first day."
+  },
+  {
+    "publication": "550",
+    "PDF pages": "87-88",
+    "topic": "wash sale",
+    "instruction": "What timing can turn a loss on a stock sale into a wash sale?",
+    "response": "Buying substantially identical shares during the thirty days before or after a loss sale can trigger the wash sale rule. Focusing only on purchases after the sale would miss part of the relevant period."
+  },
+  {
+    "publication": "504",
+    "PDF pages": "14-15",
+    "topic": "child support",
+    "instruction": "Why should a payment specifically designated for child support not be treated as alimony?",
+    "response": "Support earmarked for a child is not alimony for federal income tax purposes, even if it is paid to a former spouse. The payer does not deduct child support and the recipient does not report it as taxable alimony."
+  },
+  {
+    "publication": "523",
+    "PDF pages": "5-7",
+    "topic": "partial exclusion",
+    "instruction": "Can a homeowner who moves early for work ever exclude part of a gain?",
+    "response": "A sale primarily due to a qualifying change in employment may be eligible for a partial exclusion even when the full tests are not met. The reduced limit depends on the qualifying period rather than automatically allowing the full amount."
+  }
+]

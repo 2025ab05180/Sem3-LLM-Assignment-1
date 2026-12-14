@@ -1,0 +1,12 @@
+{
+  "config": "A: NF4, r=8, alpha=16, q_proj/v_proj",
+  "trainable": 819200,
+  "steps": 20,
+  "eval_loss_before": 3.9999213218688965,
+  "eval_loss_after": 3.9153518676757812,
+  "domain": [
+    "Yes, a federal extension to file also extends the time to pay tax. The IRS uses the \"pay-as-you-file\" system, which means that the taxpayer's income is tracked and reported on their tax return. When a taxpayer files a tax return, the IRS automatically updates their income and deductions, and the taxpayer's tax liability is automatically calculated",
+    "Day camps and overnight camps for dependent care credit (DCC) are two distinct types of camps that cater to children with special needs. While both types of camps provide a fun and educational experience, they have different goals, structures, and requirements. Here's a breakdown of how they differ:\n\n**Day Camps:**\n\nDay camps are designed for",
+    "Selling expenses can have a significant impact on the gain on the sale of a home. Here's how:\n\n**What are selling expenses?**\n\nSelling expenses refer to the costs incurred during the sale of a home, including:\n\n1. **Rent**: The cost of renting the property, including utilities, maintenance, and other expenses."
+  ]
+}

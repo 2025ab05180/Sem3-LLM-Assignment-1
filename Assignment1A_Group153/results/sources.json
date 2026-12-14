@@ -1,0 +1,80 @@
+{
+  "counts": {
+    "extracted": 10,
+    "length": 10,
+    "deduplication": 10,
+    "English": 10
+  },
+  "documents": {
+    "p17": {
+      "url": "https://www.irs.gov/pub/irs-prior/p17--2024.pdf",
+      "sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+      "pages": 143,
+      "raw_words": 171029,
+      "clean_words": 163152
+    },
+    "p501": {
+      "url": "https://www.irs.gov/pub/irs-prior/p501--2024.pdf",
+      "sha256": "e94ffe4312d220792b11a7dfe092f9daf782b797a6591f90b521b2a9aa9eb352",
+      "pages": 30,
+      "raw_words": 35480,
+      "clean_words": 33842
+    },
+    "p502": {
+      "url": "https://www.irs.gov/pub/irs-prior/p502--2024.pdf",
+      "sha256": "a1189e5ef95cebff4131930b163c3e57e52730ea9403865bd4a5315550174fd3",
+      "pages": 27,
+      "raw_words": 20400,
+      "clean_words": 19220
+    },
+    "p503": {
+      "url": "https://www.irs.gov/pub/irs-prior/p503--2024.pdf",
+      "sha256": "e01e1c7d325244ad917c978f37bce807e953409a3a4c13f7d749fe3e0d24c6e1",
+      "pages": 20,
+      "raw_words": 15746,
+      "clean_words": 14868
+    },
+    "p504": {
+      "url": "https://www.irs.gov/pub/irs-prior/p504--2024.pdf",
+      "sha256": "960d1bb1acc4e8f694416304564af9efffc5dc56ac86d8de3a17017e35e7a289",
+      "pages": 30,
+      "raw_words": 25162,
+      "clean_words": 23809
+    },
+    "p523": {
+      "url": "https://www.irs.gov/pub/irs-prior/p523--2024.pdf",
+      "sha256": "60a6a94250b919dc259eef795e2fc348f3d49354146444be8ea3e288155bec95",
+      "pages": 27,
+      "raw_words": 21033,
+      "clean_words": 19844
+    },
+    "p525": {
+      "url": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sha256": "978ff5d0517a679a7f9d2e8bda4aa02747d7ed974c20cb8e397357898a434338",
+      "pages": 44,
+      "raw_words": 56932,
+      "clean_words": 53970
+    },
+    "p550": {
+      "url": "https://www.irs.gov/pub/irs-prior/p550--2024.pdf",
+      "sha256": "0c0e3209ad1e533fa09bfc43dd21d1494cf4ebf73b45a0a57ed367488398d86c",
+      "pages": 118,
+      "raw_words": 106625,
+      "clean_words": 101172
+    },
+    "p590a": {
+      "url": "https://www.irs.gov/pub/irs-prior/p590a--2024.pdf",
+      "sha256": "9e947620cc24541ae618d609612c76a665e1ced30ff2562642bb1d227182eea0",
+      "pages": 61,
+      "raw_words": 44626,
+      "clean_words": 41772
+    },
+    "p970": {
+      "url": "https://www.irs.gov/pub/irs-prior/p970--2024.pdf",
+      "sha256": "ea82d7a5f2b232001189192158b37fb3b1bb9ebe0f91b154c296d4db2489105e",
+      "pages": 79,
+      "raw_words": 59349,
+      "clean_words": 55620
+    }
+  }
+}

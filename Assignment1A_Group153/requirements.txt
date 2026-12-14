@@ -1,0 +1,16 @@
+torch==2.6.0
+transformers==4.51.3
+accelerate==1.6.0
+peft==0.15.2
+bitsandbytes==0.46.1
+trl==0.17.0
+datasets==3.5.0
+pyarrow==19.0.1
+numpy==1.26.4
+pandas==3.0.6
+pypdf==5.9.0
+langdetect==1.0.9
+matplotlib==3.10.1
+nbconvert==7.16.6
+ipykernel==6.29.5
+python-docx==1.1.2

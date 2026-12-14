@@ -1,0 +1,13 @@
+{
+  "pairs": 50,
+  "train": 40,
+  "evaluation": 10,
+  "by_type": {
+    "procedural": 17,
+    "comparative": 19,
+    "factual": 14
+  },
+  "minimum_words": 33,
+  "maximum_opening_share": 0.06,
+  "templates_above_20_percent": {}
+}
