@@ -23,60 +23,65 @@ def publish(notebook):
     bp, cp = base["eval"]["ppl"], cpt["eval"]["ppl"]
     delta = (1 - cp / bp) * 100
     in_range = "within" if 10 <= delta <= 40 else ("above" if delta > 40 else "below")
-    cpt_note = (f"CPT ran {len(loss)} optimizer steps, one full pass over the training windows. Mean training loss "
-                f"by quarter of the run was {', '.join(f'{v:.3f}' for v in groups)}. Individual steps are noisy "
-                "because each window differs in difficulty (tables versus dense exceptions), so the moving mean "
-                "is the better guide to the trend. The decisive comparison is on the held-out publication: "
-                f"{base['eval']['mean_nll']:.4f} nats per token before CPT versus {cpt['eval']['mean_nll']:.4f} after.")
-    ppl_note = (f"Publication 550 supplied {cpt['eval']['targets']:,} next-token targets. Base perplexity was "
-                f"{bp:.4f}; after CPT it was {cp:.4f}, a {delta:.2f}% reduction, {in_range} the brief's "
-                "illustrative 10–40% range. The held-out publication was never used for training or tuning. "
-                "Lower perplexity shows familiarity with tax prose; it is not by itself evidence that generated "
-                "answers state the correct rule.")
+    cpt_note = (f"We ran CPT for {len(loss)} optimizer steps, which is exactly one pass over the training windows. "
+                f"Averaging the loss over each quarter of the run gives {', '.join(f'{v:.3f}' for v in groups)}. "
+                "Step-to-step values jump around because some windows are easy tables and others are dense lists "
+                "of exceptions, so we read the trend from the quarterly means rather than from single steps. "
+                "The number that actually matters comes from the held-out publication: mean negative log-likelihood "
+                f"went from {base['eval']['mean_nll']:.4f} nats per token before CPT to {cpt['eval']['mean_nll']:.4f} after.")
+    ppl_note = (f"Perplexity was measured on Publication 550, which gave {cpt['eval']['targets']:,} next-token targets. "
+                f"The base model scored {bp:.4f} and the CPT model scored {cp:.4f}, a drop of {delta:.2f}%. "
+                f"That is {in_range} the 10–40% range the brief gives as a guide. This publication was kept out of "
+                "both training and tuning. We should be careful about what this shows, though: a lower perplexity "
+                "means the model is more at home with the style of tax writing, not that its answers get the rule right.")
     general = []
     for q, first, second, target in zip(GENERAL, base["general"], cpt["general"], ["paris", "100°c", "mars"]):
         verdict = ("Retained" if target in second.casefold() else "Degraded") if target in first.casefold() else "Base miss"
         general.append((q, first, second, verdict))
     cases = [
         ("Filing and payment", "Pub. 17, pp. 13–14: extra filing time does not extend the payment deadline.",
-         "Base, CPT and Adapter A wrongly say yes. Adapter B gives the correct rule: the filing extension does not extend the time to pay. Correct."),
+         "The base model, the CPT model and Adapter A all wrongly answer yes. Only Adapter B states the rule properly: an extension to file is not an extension to pay. Correct."),
         ("Dependent care", "Pub. 503, p. 7: day camp may qualify; an overnight camp does not.",
-         "Earlier models describe camp activities. Adapter B gives a concise day-versus-night contrast but never says that only day camp qualifies for the credit. Partially correct."),
+         "The earlier models just talk about what happens at camp. Adapter B does contrast day and overnight camp in a few words, but it stops short of saying that only the day camp counts toward the credit. Partially correct."),
         ("Selling a home", "Pub. 523, p. 15: subtract eligible selling expenses from price to obtain amount realized.",
-         "Adapter B correctly frames gain as sale price minus cost, but omits the role of selling expenses, and its 'gain is zero' for a sale below cost ignores that this is a loss. Incorrect on the key point."),
+         "Adapter B sets up gain as sale price minus cost, which is the right starting point, but it leaves out selling expenses entirely, and calling the gain 'zero' when the house sells below cost misses that this is a loss. Incorrect on the key point."),
     ]
     off = read("adapter_off.json")["domain"]
     control_note = (
-        "Switching the adapter off on the same NF4 checkpoint holds quantization, tokenizer, prompts and greedy "
-        "decoding fixed, so differences come from the adapter alone. With it off, the model repeats the filing "
-        "error and drifts into long, unfocused lists about camps and home gains. With Adapter B on, answers become "
-        "short and direct in the style of the training data, and the filing rule is corrected. Overall the "
-        "selected adapter fully answers 1 of 3 probes and partially answers a second, versus 0 of 3 with the "
-        "adapter off. The general-knowledge probes (Paris, 100°C, Mars) are still answered correctly with Adapter B."
+        "To isolate the effect of the adapter, we ran the same NF4 checkpoint twice, once with the adapter off and "
+        "once with it on, keeping quantization, tokenizer, prompts and greedy decoding the same. Any difference "
+        "can therefore be put down to the adapter. Without it, the model makes the same filing mistake again and "
+        "wanders into long, loosely related lists about camps and home gains. With Adapter B switched on, the "
+        "answers are short and to the point, much like the training responses, and the filing rule comes out "
+        "right. Counting it up, the chosen adapter gets 1 of 3 probes fully right and a second partly right, "
+        "compared with 0 of 3 when it is off. It also still answers the general-knowledge probes (Paris, 100°C, Mars) correctly."
     )
-    exposure_note = ("The 40 training pairs include paraphrases of all three probes: the original payment "
-                     "deadline, overnight camp and advertising on a home sale. These are checks of transfer "
-                     "to different wording for familiar rules, not a held-out accuracy estimate. "
-                     "The ten reserved questions were used separately for completion loss.")
+    exposure_note = ("One caveat on the probes: the 40 training pairs contain reworded versions of all three of them, "
+                     "covering the payment deadline, overnight camp and advertising costs on a home sale. So the "
+                     "probes test whether the model can handle new wording of rules it has already seen; they "
+                     "should not be read as a held-out accuracy figure. Completion loss was computed separately "
+                     "on the ten reserved questions.")
     runs = sft["adapters"]
     adapter_rows = [(n, r["config"], f"{r['trainable']:,}", r["steps"], f"{r['eval_loss_before']:.4f}",
                      f"{r['eval_loss_after']:.4f}", f"{100 * (1 - r['eval_loss_after'] / r['eval_loss_before']):.1f}%")
                     for n, r in runs.items()]
-    sft_note = (f"Both adapters were trained for {sft['epochs']} epochs ({sft['steps']} updates) on the same 40 pairs. "
-                + " ".join(f"Adapter {n} changed held-out completion loss from {r['eval_loss_before']:.4f} to "
+    sft_note = (f"We trained both adapters on the same 40 pairs for {sft['epochs']} epochs, or {sft['steps']} updates each. "
+                + " ".join(f"For Adapter {n}, held-out completion loss moved from {r['eval_loss_before']:.4f} to "
                            f"{r['eval_loss_after']:.4f}." for n, r in runs.items())
-                + f" Adapter {sft['best']} had the lower held-out loss and is used in B3. The loss is teacher-forced: "
-                "it measures how well reference answer tokens are predicted, not whether a freely generated "
-                "answer reaches the right conclusion.")
-    clean_note = (f"All ten documents survived every filter, so no document-level filter removed more than "
-                  f"another. Cleaning still changed the input: {sum(d['raw_words'] for d in docs):,} "
-                  f"whitespace-delimited words became {sum(d['clean_words'] for d in docs):,}. Removing "
-                  "print marks and dot leaders and rejoining line-break hyphenation changes the count "
-                  "without necessarily removing substantive text.")
-    check_note = ("A seeded 12-pair review compared the answer with its cited PDF pages. Two useful checks were "
-                  "Pub. 503 p. 7 (preschool care is not the same as kindergarten tuition) and Pub. 550 p. 83 "
-                  "(reinvested shares start a new holding period). The source table retains page references "
-                  "even though the training JSONL intentionally has only instruction and response keys.")
+                + f" Since Adapter {sft['best']} ended with the lower held-out loss, it is the one carried forward to B3. "
+                "It is worth noting that this loss is computed with teacher forcing, so it tells us how well the "
+                "model predicts the reference answer token by token, not whether an answer it generates on its own "
+                "arrives at the correct conclusion.")
+    clean_note = (f"None of the ten documents was dropped by any filter, so the filters cannot be ranked by how much "
+                  f"they removed. The cleaning step did change the text, however. The word count (split on whitespace) "
+                  f"went from {sum(d['raw_words'] for d in docs):,} to {sum(d['clean_words'] for d in docs):,}. "
+                  "Most of this comes from stripping print marks and dot leaders and from joining words that were "
+                  "hyphenated across line breaks, so a lower count does not mean real content was lost.")
+    check_note = ("For the spot-check, we drew a seeded sample of 12 pairs and compared each answer with the PDF pages "
+                  "it cites. Two of these were especially useful: Pub. 503 p. 7, which separates preschool care from "
+                  "kindergarten tuition, and Pub. 550 p. 83, which says reinvested shares begin a new holding period. "
+                  "The page references are kept in the source table, even though the training JSONL deliberately "
+                  "contains only the instruction and response fields.")
     repeat_note = ("All corpus, split, packing and audit files are regenerated deterministically from the pinned "
                    "sources and seed. GPU training is seeded, but weights and generated wording are not guaranteed "
                    "to be bit-identical across hardware.")
@@ -161,7 +166,8 @@ def publish(notebook):
     table(("Probe and expected rule", "What changed after training"), [(p + "\n" + e, n) for p,e,n in cases])
     doc.add_heading("Conclusion", 2)
     doc.add_paragraph(control_note)
-    doc.add_paragraph(f"CPT lowered held-out perplexity by {delta:.1f}% while keeping the three general facts. Of the two adapters, the larger Adapter B (attention plus MLP) reduced held-out completion loss more and produced the only correct filing-deadline answer, so extra adapter capacity helped on this small dataset. Even so, two of three probes remain incomplete or wrong, and three general prompts cannot rule out forgetting elsewhere.")
+    doc.add_paragraph(f"Putting the results together, CPT cut held-out perplexity by {delta:.1f}% and the model still knew all three general facts afterwards. Between the two adapters, the larger Adapter B (attention plus MLP) brought held-out completion loss down further and was the only model to get the filing-deadline question right, which suggests the extra adapter capacity was useful even with this little data. The gains are limited, though: two of the three probes are still incomplete or wrong, and passing three general prompts is not enough to rule out forgetting in other areas.")
     doc.add_paragraph(repeat_note)
     doc.add_paragraph("AI assistance was used for implementation and question drafting. Source references, the seeded review sample and model outputs are retained for independent review.")
     doc.save(ROOT / "Group153_Report.docx")
+ 
