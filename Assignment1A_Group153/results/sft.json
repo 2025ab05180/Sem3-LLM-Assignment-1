@@ -1,12 +1,543 @@
 {
-  "config": "A: NF4, r=8, alpha=16, q_proj/v_proj",
-  "trainable": 819200,
-  "steps": 20,
-  "eval_loss_before": 3.9999213218688965,
-  "eval_loss_after": 3.9153518676757812,
+  "config": "B: NF4, r=16, alpha=32, q_proj/k_proj/v_proj/o_proj/gate_proj/up_proj/down_proj",
+  "trainable": 8683520,
+  "steps": 40,
+  "epochs": 4,
+  "eval_loss_before": 3.7508747577667236,
+  "eval_loss_after": 3.3174185752868652,
+  "train_loss": [
+    [
+      1,
+      3.6103
+    ],
+    [
+      2,
+      3.5632
+    ],
+    [
+      3,
+      3.4685
+    ],
+    [
+      4,
+      3.5307
+    ],
+    [
+      5,
+      2.9668
+    ],
+    [
+      6,
+      3.3643
+    ],
+    [
+      7,
+      3.1216
+    ],
+    [
+      8,
+      3.273
+    ],
+    [
+      9,
+      3.0026
+    ],
+    [
+      10,
+      3.4954
+    ],
+    [
+      11,
+      3.2478
+    ],
+    [
+      12,
+      3.0699
+    ],
+    [
+      13,
+      3.298
+    ],
+    [
+      14,
+      2.8832
+    ],
+    [
+      15,
+      3.2657
+    ],
+    [
+      16,
+      3.0744
+    ],
+    [
+      17,
+      3.2971
+    ],
+    [
+      18,
+      2.8118
+    ],
+    [
+      19,
+      2.9145
+    ],
+    [
+      20,
+      2.4886
+    ],
+    [
+      21,
+      2.9401
+    ],
+    [
+      22,
+      2.8615
+    ],
+    [
+      23,
+      3.059
+    ],
+    [
+      24,
+      2.6034
+    ],
+    [
+      25,
+      3.1291
+    ],
+    [
+      26,
+      3.2034
+    ],
+    [
+      27,
+      2.6858
+    ],
+    [
+      28,
+      2.8187
+    ],
+    [
+      29,
+      2.8481
+    ],
+    [
+      30,
+      2.717
+    ],
+    [
+      31,
+      2.7806
+    ],
+    [
+      32,
+      2.791
+    ],
+    [
+      33,
+      2.9595
+    ],
+    [
+      34,
+      2.7829
+    ],
+    [
+      35,
+      2.8272
+    ],
+    [
+      36,
+      2.6504
+    ],
+    [
+      37,
+      2.9133
+    ],
+    [
+      38,
+      2.7616
+    ],
+    [
+      39,
+      2.7901
+    ],
+    [
+      40,
+      3.0321
+    ]
+  ],
   "domain": [
-    "Yes, a federal extension to file also extends the time to pay tax. The IRS uses the \"pay-as-you-file\" system, which means that the taxpayer's income is tracked and reported on their tax return. When a taxpayer files a tax return, the IRS automatically updates their income and deductions, and the taxpayer's tax liability is automatically calculated",
-    "Day camps and overnight camps for dependent care credit (DCC) are two distinct types of camps that cater to children with special needs. While both types of camps provide a fun and educational experience, they have different goals, structures, and requirements. Here's a breakdown of how they differ:\n\n**Day Camps:**\n\nDay camps are designed for",
-    "Selling expenses can have a significant impact on the gain on the sale of a home. Here's how:\n\n**What are selling expenses?**\n\nSelling expenses refer to the costs incurred during the sale of a home, including:\n\n1. **Rent**: The cost of renting the property, including utilities, maintenance, and other expenses."
-  ]
+    "The extension to file does not extend the time to pay tax. The extension to file is a separate process.",
+    "Day camp is a program that provides a day of activities and instruction, while overnight camp is a program that provides a night of activities and instruction.",
+    "The gain on the sale of a home is the difference between the sale price and the cost of the home. If the sale price is less than the cost of the home, the gain is zero. If the sale price is greater than the cost of the home, the gain is the difference between the sale price and the cost of the home."
+  ],
+  "general": [
+    "The capital city of France is Paris.",
+    "The temperature at which water boils is 100°C (212°F).",
+    "The planet with the reddish color is Mars."
+  ],
+  "best": "B",
+  "adapters": {
+    "A": {
+      "config": "A: NF4, r=8, alpha=16, q_proj/k_proj/v_proj/o_proj",
+      "trainable": 1638400,
+      "steps": 40,
+      "epochs": 4,
+      "eval_loss_before": 3.7508747577667236,
+      "eval_loss_after": 3.5025875568389893,
+      "train_loss": [
+        [
+          1,
+          3.6103
+        ],
+        [
+          2,
+          3.5632
+        ],
+        [
+          3,
+          3.4751
+        ],
+        [
+          4,
+          3.5746
+        ],
+        [
+          5,
+          3.0404
+        ],
+        [
+          6,
+          3.4585
+        ],
+        [
+          7,
+          3.2767
+        ],
+        [
+          8,
+          3.3881
+        ],
+        [
+          9,
+          3.1677
+        ],
+        [
+          10,
+          3.6707
+        ],
+        [
+          11,
+          3.4516
+        ],
+        [
+          12,
+          3.3349
+        ],
+        [
+          13,
+          3.5676
+        ],
+        [
+          14,
+          3.1825
+        ],
+        [
+          15,
+          3.5167
+        ],
+        [
+          16,
+          3.3341
+        ],
+        [
+          17,
+          3.5531
+        ],
+        [
+          18,
+          2.9756
+        ],
+        [
+          19,
+          3.1101
+        ],
+        [
+          20,
+          2.6947
+        ],
+        [
+          21,
+          3.187
+        ],
+        [
+          22,
+          3.0796
+        ],
+        [
+          23,
+          3.3447
+        ],
+        [
+          24,
+          2.8288
+        ],
+        [
+          25,
+          3.4099
+        ],
+        [
+          26,
+          3.4755
+        ],
+        [
+          27,
+          2.9295
+        ],
+        [
+          28,
+          3.0749
+        ],
+        [
+          29,
+          3.1353
+        ],
+        [
+          30,
+          2.9655
+        ],
+        [
+          31,
+          3.0903
+        ],
+        [
+          32,
+          3.0588
+        ],
+        [
+          33,
+          3.2751
+        ],
+        [
+          34,
+          3.0549
+        ],
+        [
+          35,
+          3.1121
+        ],
+        [
+          36,
+          2.9015
+        ],
+        [
+          37,
+          3.2055
+        ],
+        [
+          38,
+          3.0081
+        ],
+        [
+          39,
+          3.0577
+        ],
+        [
+          40,
+          3.3078
+        ]
+      ],
+      "domain": [
+        "Yes, a federal extension to file also extends the time to pay tax.",
+        "Day camp and overnight camp differ from an overnight camp for the dependent care credit in several ways. Here are the key differences:\n\n**Day Camp:**\n\n* Day camp is a program that provides a structured and supervised environment for children aged 5-18 to participate in a variety of activities, such as sports, arts, and recreational programs.\n* The program is designed to provide a safe and supportive environment for children to learn, grow, and develop in a way that is tailored to their individual needs and interests.\n* Day camp programs are often more structured and organized than overnight camps, with a focus on academic and social skills development.\n* Day camp programs are typically offered at a variety of locations, including schools, community centers, and private homes.\n* The program",
+        "Selling expenses can affect the gain on the sale of a home in several ways. Here are some examples:\n\n1. **Gain on sale**: If you sell a home for more than you paid for it, you may be able to claim a gain on the sale. This is because you may have realized a profit on the sale of the home. However, if you sell for less than you paid for it, you may not be able to claim a gain.\n2. **Gain on the sale of the home**: If you sell the home for less than you paid for it, you may be able to claim a gain on the sale. This is because you may have realized a profit on the sale of the home. However, if you sell for more than you paid for"
+      ],
+      "general": [
+        "The capital city of France is Paris.",
+        "The temperature at which water boils depends on the altitude of the water. At sea level, water boils at 100°C (212°F). At higher altitudes, the boiling point increases.",
+        "The Red Planet, also known as Mars, is a planet in our solar system that is often referred to as the \"Red Planet\" due to its reddish hue."
+      ]
+    },
+    "B": {
+      "config": "B: NF4, r=16, alpha=32, q_proj/k_proj/v_proj/o_proj/gate_proj/up_proj/down_proj",
+      "trainable": 8683520,
+      "steps": 40,
+      "epochs": 4,
+      "eval_loss_before": 3.7508747577667236,
+      "eval_loss_after": 3.3174185752868652,
+      "train_loss": [
+        [
+          1,
+          3.6103
+        ],
+        [
+          2,
+          3.5632
+        ],
+        [
+          3,
+          3.4685
+        ],
+        [
+          4,
+          3.5307
+        ],
+        [
+          5,
+          2.9668
+        ],
+        [
+          6,
+          3.3643
+        ],
+        [
+          7,
+          3.1216
+        ],
+        [
+          8,
+          3.273
+        ],
+        [
+          9,
+          3.0026
+        ],
+        [
+          10,
+          3.4954
+        ],
+        [
+          11,
+          3.2478
+        ],
+        [
+          12,
+          3.0699
+        ],
+        [
+          13,
+          3.298
+        ],
+        [
+          14,
+          2.8832
+        ],
+        [
+          15,
+          3.2657
+        ],
+        [
+          16,
+          3.0744
+        ],
+        [
+          17,
+          3.2971
+        ],
+        [
+          18,
+          2.8118
+        ],
+        [
+          19,
+          2.9145
+        ],
+        [
+          20,
+          2.4886
+        ],
+        [
+          21,
+          2.9401
+        ],
+        [
+          22,
+          2.8615
+        ],
+        [
+          23,
+          3.059
+        ],
+        [
+          24,
+          2.6034
+        ],
+        [
+          25,
+          3.1291
+        ],
+        [
+          26,
+          3.2034
+        ],
+        [
+          27,
+          2.6858
+        ],
+        [
+          28,
+          2.8187
+        ],
+        [
+          29,
+          2.8481
+        ],
+        [
+          30,
+          2.717
+        ],
+        [
+          31,
+          2.7806
+        ],
+        [
+          32,
+          2.791
+        ],
+        [
+          33,
+          2.9595
+        ],
+        [
+          34,
+          2.7829
+        ],
+        [
+          35,
+          2.8272
+        ],
+        [
+          36,
+          2.6504
+        ],
+        [
+          37,
+          2.9133
+        ],
+        [
+          38,
+          2.7616
+        ],
+        [
+          39,
+          2.7901
+        ],
+        [
+          40,
+          3.0321
+        ]
+      ],
+      "domain": [
+        "The extension to file does not extend the time to pay tax. The extension to file is a separate process.",
+        "Day camp is a program that provides a day of activities and instruction, while overnight camp is a program that provides a night of activities and instruction.",
+        "The gain on the sale of a home is the difference between the sale price and the cost of the home. If the sale price is less than the cost of the home, the gain is zero. If the sale price is greater than the cost of the home, the gain is the difference between the sale price and the cost of the home."
+      ],
+      "general": [
+        "The capital city of France is Paris.",
+        "The temperature at which water boils is 100°C (212°F).",
+        "The planet with the reddish color is Mars."
+      ]
+    }
+  }
 }

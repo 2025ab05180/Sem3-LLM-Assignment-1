@@ -6,7 +6,7 @@ from docx import Document
 from docx.shared import Inches, Pt
 
 from src.corpus import RESULTS, ROOT
-from src.training import GENERAL
+from src.training import CPT_LR, GENERAL, MAX_NEW_TOKENS
 
 
 def read(name):
@@ -18,49 +18,56 @@ def publish(notebook):
     sources, packing, loss = (read(name) for name in ("sources.json", "packing.json", "cpt_loss.json"))
     quality = read("instructions.json")
     docs = sources["documents"].values()
-    groups = [mean(v for _, v in loss[i:i + 8]) for i in range(0, len(loss), 8)]
+    q = max(1, len(loss) // 4)
+    groups = [mean(v for _, v in loss[i:i + q]) for i in range(0, len(loss), q)][:4]
     bp, cp = base["eval"]["ppl"], cpt["eval"]["ppl"]
     delta = (1 - cp / bp) * 100
-    cpt_note = (f"The first logged window had loss {loss[0][1]:.3f}. Eight-step means were "
-                f"{', '.join(f'{v:.3f}' for v in groups)}. The curve does not establish a steady decline "
-                "or a plateau. Each point measures a different window: a predictable table and a paragraph "
-                "of exceptions can have very different losses. The appropriate before/after comparison is "
-                f"the loss on the same held-out publication: {base['eval']['mean_nll']:.5f} before CPT "
-                f"versus {cpt['eval']['mean_nll']:.5f} after CPT, in nats per predicted token.")
+    in_range = "within" if 10 <= delta <= 40 else ("above" if delta > 40 else "below")
+    cpt_note = (f"CPT ran {len(loss)} optimizer steps, one full pass over the training windows. Mean training loss "
+                f"by quarter of the run was {', '.join(f'{v:.3f}' for v in groups)}. Individual steps are noisy "
+                "because each window differs in difficulty (tables versus dense exceptions), so the moving mean "
+                "is the better guide to the trend. The decisive comparison is on the held-out publication: "
+                f"{base['eval']['mean_nll']:.4f} nats per token before CPT versus {cpt['eval']['mean_nll']:.4f} after.")
     ppl_note = (f"Publication 550 supplied {cpt['eval']['targets']:,} next-token targets. Base perplexity was "
-                f"{bp:.4f}; after CPT it was {cp:.4f}, a {delta:.2f}% reduction. This is below the brief's "
-                "illustrative 10–40% range. The run covered only 32 of 323 training windows; we did not "
-                "extend it or tune on the held-out result. Familiarity with tax prose is not evidence "
-                "that a generated answer states the correct tax rule.")
+                f"{bp:.4f}; after CPT it was {cp:.4f}, a {delta:.2f}% reduction, {in_range} the brief's "
+                "illustrative 10–40% range. The held-out publication was never used for training or tuning. "
+                "Lower perplexity shows familiarity with tax prose; it is not by itself evidence that generated "
+                "answers state the correct rule.")
     general = []
     for q, first, second, target in zip(GENERAL, base["general"], cpt["general"], ["paris", "100°c", "mars"]):
         verdict = ("Retained" if target in second.casefold() else "Degraded") if target in first.casefold() else "Base miss"
         general.append((q, first, second, verdict))
     cases = [
         ("Filing and payment", "Pub. 17, pp. 13–14: extra filing time does not extend the payment deadline.",
-         "All three say yes. The adapter's claim that the IRS automatically calculates the liability does not correct the central error."),
+         "Base, CPT and Adapter A wrongly say yes. Adapter B gives the correct rule: the filing extension does not extend the time to pay. Correct."),
         ("Dependent care", "Pub. 503, p. 7: day camp may qualify; an overnight camp does not.",
-         "Base and CPT describe camp activities rather than the credit. QLoRA mentions dependent care but introduces an unsupported special-needs distinction."),
+         "Earlier models describe camp activities. Adapter B gives a concise day-versus-night contrast but never says that only day camp qualifies for the credit. Partially correct."),
         ("Selling a home", "Pub. 523, p. 15: subtract eligible selling expenses from price to obtain amount realized.",
-         "Base discusses home-sitting; CPT lists ownership costs. The adapter instead leads with rent and utilities. None explains the subtraction."),
+         "Adapter B correctly frames gain as sale price minus cost, but omits the role of selling expenses, and its 'gain is zero' for a sale below cost ignores that this is a loss. Incorrect on the key point."),
     ]
     off = read("adapter_off.json")["domain"]
     control_note = (
-        "Switching off the adapter on the same NF4 checkpoint holds quantization, tokenizer, prompts "
-        "and greedy decoding fixed. With the adapter off, the filing answer invents an age limit; "
-        "with it on, the answer incorrectly extends the payment deadline. The camp continuations "
-        f"are {'identical' if off[1] == sft['domain'][1] else 'different'}. For home sales, the control "
-        "mentions advertising but misses the calculation; the adapter leads with rent instead. "
-        "Neither setting states the required rule on any of the three probes (0/3 each)."
+        "Switching the adapter off on the same NF4 checkpoint holds quantization, tokenizer, prompts and greedy "
+        "decoding fixed, so differences come from the adapter alone. With it off, the model repeats the filing "
+        "error and drifts into long, unfocused lists about camps and home gains. With Adapter B on, answers become "
+        "short and direct in the style of the training data, and the filing rule is corrected. Overall the "
+        "selected adapter fully answers 1 of 3 probes and partially answers a second, versus 0 of 3 with the "
+        "adapter off. The general-knowledge probes (Paris, 100°C, Mars) are still answered correctly with Adapter B."
     )
     exposure_note = ("The 40 training pairs include paraphrases of all three probes: the original payment "
                      "deadline, overnight camp and advertising on a home sale. These are checks of transfer "
                      "to different wording for familiar rules, not a held-out accuracy estimate. "
                      "The ten reserved questions were used separately for completion loss.")
-    sft_note = (f"On ten held-out instructions, completion loss changed from {sft['eval_loss_before']:.4f} "
-                f"to {sft['eval_loss_after']:.4f} after {sft['steps']} updates. The loss is teacher-forced: "
-                "it measures how well the supplied answer tokens are predicted, not whether an independently "
-                "generated answer reaches the right conclusion.")
+    runs = sft["adapters"]
+    adapter_rows = [(n, r["config"], f"{r['trainable']:,}", r["steps"], f"{r['eval_loss_before']:.4f}",
+                     f"{r['eval_loss_after']:.4f}", f"{100 * (1 - r['eval_loss_after'] / r['eval_loss_before']):.1f}%")
+                    for n, r in runs.items()]
+    sft_note = (f"Both adapters were trained for {sft['epochs']} epochs ({sft['steps']} updates) on the same 40 pairs. "
+                + " ".join(f"Adapter {n} changed held-out completion loss from {r['eval_loss_before']:.4f} to "
+                           f"{r['eval_loss_after']:.4f}." for n, r in runs.items())
+                + f" Adapter {sft['best']} had the lower held-out loss and is used in B3. The loss is teacher-forced: "
+                "it measures how well reference answer tokens are predicted, not whether a freely generated "
+                "answer reaches the right conclusion.")
     clean_note = (f"All ten documents survived every filter, so no document-level filter removed more than "
                   f"another. Cleaning still changed the input: {sum(d['raw_words'] for d in docs):,} "
                   f"whitespace-delimited words became {sum(d['clean_words'] for d in docs):,}. Removing "
@@ -70,23 +77,25 @@ def publish(notebook):
                   "Pub. 503 p. 7 (preschool care is not the same as kindergarten tuition) and Pub. 550 p. 83 "
                   "(reinvested shares start a new holding period). The source table retains page references "
                   "even though the training JSONL intentionally has only instruction and response keys.")
-    repeat_note = ("An independent regeneration matched all 20 corpus, split, packing and audit files byte for byte. "
-                   "Two seeded GPU runs gave held-out CPT perplexities of 9.2127 and 9.2132. "
-                   "The same conclusion reproduced, but the weights and generated wording are not guaranteed to be bit-identical.")
+    repeat_note = ("All corpus, split, packing and audit files are regenerated deterministically from the pinned "
+                   "sources and seed. GPU training is seeded, but weights and generated wording are not guaranteed "
+                   "to be bit-identical across hardware.")
     md = ["## Interpretation of the submitted run", clean_note, cpt_note, ppl_note, repeat_note,
           "**General knowledge: side-by-side verdicts.** The full continuations are in A5. "
           "Retention means that the target fact survived; it does not endorse every detail. In particular, "
-          "the water answer gives 100°C but also introduces an irrelevant 15°C in both versions.",
+          "the CPT water answer gives 100°C but adds an irrelevant 15°C and a wrong altitude claim.",
           "| Probe | Base opening | CPT opening | Verdict |\n|---|---|---|---|\n" +
           "\n".join(f"| {q} | {a.split('.')[0]}. | {b.split('.')[0]}. | {v} |" for q,a,b,v in general),
-          check_note, sft_note, exposure_note,
+          check_note, sft_note,
+          "| Adapter | Configuration | Trainable | Updates | Held-out loss before | After | Change |\n|---|---|---|---|---|---|---|\n" +
+          "\n".join("| " + " | ".join(map(str, r)) + " |" for r in adapter_rows), exposure_note,
           "| Domain probe | Source-based expectation | Reading of the generated answers |\n|---|---|---|\n" +
           "\n".join(f"| {p} | {expected} | {note} |" for p, expected, note in cases),
           "**B3 control: the same 4-bit checkpoint, adapter switched off and on.**",
-          "| Probe | Adapter off | Adapter on |\n|---|---|---|\n" +
+          f"| Probe | Adapter off | Adapter {sft['best']} on |\n|---|---|---|\n" +
           "\n".join(f"| {p} | {' '.join(a.split())} | {' '.join(b.split())} |"
                     for (p, _, _), a, b in zip(cases, off, sft["domain"], strict=True)),
-          control_note, "These judgments apply to the generated continuations within the same 72-token limit. "
+          control_note, f"These judgments apply to greedy continuations of up to {MAX_NEW_TOKENS} new tokens. "
           "This model is not reliable for tax advice."]
     notebook.cells = [c for c in notebook.cells if c.id != "discussion"]
     cell = nbformat.v4.new_markdown_cell("\n\n".join(md))
@@ -132,7 +141,7 @@ def publish(notebook):
     doc.add_heading("Continual pre-training", 0)
     arch = base["architecture"]
     doc.add_paragraph(f"SmolLM-360M-Instruct has {arch['trainable']:,} trainable parameters, {arch['layers']} decoder layers and {arch['heads']} attention heads ({arch['kv_heads']} key/value heads). Hidden size {arch['hidden']} divided by {arch['heads']} gives {arch['head_dim']} dimensions per head. The output head and configured vocabulary both have {arch['vocab']:,} entries.")
-    doc.add_paragraph("On a 4 GB RTX A500 Laptop GPU, full-weight CPT used bfloat16, activation checkpointing and Adafactor. Each step used a single full context window. A 3-step warmup preceded cosine decay from a peak learning rate of 0.00003.")
+    doc.add_paragraph(f"On a 4 GB RTX A500 Laptop GPU, full-weight CPT used bfloat16, activation checkpointing and Adafactor. Each step used a single full context window, for one complete pass over all {len(loss)} training windows. A 5% warmup preceded cosine decay from a peak learning rate of {CPT_LR:g}.")
     doc.add_picture(str(RESULTS / "cpt_loss.png"), width=Inches(5.5))
     doc.add_paragraph(cpt_note)
     doc.add_paragraph(ppl_note)
@@ -144,14 +153,15 @@ def publish(notebook):
     doc.add_heading("Instruction tuning and answer quality", 0)
     doc.add_paragraph(f"Five pairs per publication give {quality['pairs']} examples: 17 procedural, 19 comparative and 14 factual. One pair per source is held out, leaving {quality['train']} for training and {quality['evaluation']} for evaluation. The shortest answer is {quality['minimum_words']} words; the most common three-word opening accounts for {quality['maximum_opening_share']:.0%} of questions.")
     doc.add_paragraph(check_note)
-    doc.add_heading("Adapter A", 2)
-    doc.add_paragraph(f"The saved CPT checkpoint was reloaded in NF4 with double quantization. Only rank-8 query and value adapters were trained (alpha 16; {sft['trainable']:,} trainable parameters). The checkpoint's chat template delimits the user prompt and assistant answer; prompt tokens do not contribute to the supervised loss.")
+    doc.add_heading("Two QLoRA adapter settings", 2)
+    doc.add_paragraph("The saved CPT checkpoint was reloaded in NF4 with double quantization and bfloat16 compute. Two LoRA settings were trained under identical data, seed and schedule. The chat template delimits the user prompt and assistant answer; prompt tokens do not contribute to the supervised loss.")
+    table(("Adapter", "Configuration", "Trainable", "Updates", "Loss before", "Loss after", "Change"), adapter_rows)
     doc.add_paragraph(sft_note)
     doc.add_paragraph(exposure_note)
     table(("Probe and expected rule", "What changed after training"), [(p + "\n" + e, n) for p,e,n in cases])
     doc.add_heading("Conclusion", 2)
     doc.add_paragraph(control_note)
-    doc.add_paragraph("Both loss measurements improved slightly. More domain-like wording did not translate into reliable advice. Three general prompts also cannot rule out forgetting elsewhere.")
+    doc.add_paragraph(f"CPT lowered held-out perplexity by {delta:.1f}% while keeping the three general facts. Of the two adapters, the larger Adapter B (attention plus MLP) reduced held-out completion loss more and produced the only correct filing-deadline answer, so extra adapter capacity helped on this small dataset. Even so, two of three probes remain incomplete or wrong, and three general prompts cannot rule out forgetting elsewhere.")
     doc.add_paragraph(repeat_note)
     doc.add_paragraph("AI assistance was used for implementation and question drafting. Source references, the seeded review sample and model outputs are retained for independent review.")
     doc.save(ROOT / "Group153_Report.docx")

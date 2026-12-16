@@ -7,6 +7,8 @@ import unicodedata
 from pathlib import Path
 from urllib.request import urlretrieve
 
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+
 import pyarrow as pa
 import pyarrow.parquet as pq
 from langdetect import DetectorFactory, detect

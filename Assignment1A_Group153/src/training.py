@@ -29,7 +29,15 @@ GENERAL = [
     "Which planet is known as the Red Planet?",
 ]
 CPT = ROOT / "checkpoints" / "cpt"
-ADAPTER = ROOT / "checkpoints" / "adapter"
+CPT_EPOCHS = 1
+CPT_LR = 1e-4
+MAX_NEW_TOKENS = 160
+ADAPTERS = {
+    "A": {"r": 8, "lora_alpha": 16, "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]},
+    "B": {"r": 16, "lora_alpha": 32, "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj",
+                                                        "gate_proj", "up_proj", "down_proj"]},
+}
+SFT_EPOCHS = 4
 
 
 class Windows(Dataset):
@@ -66,7 +74,7 @@ def generate(model, tok, questions):
         ids = tok.apply_chat_template([{"role": "user", "content": q}], add_generation_prompt=True,
                                       return_tensors="pt").to(model.device)
         result = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids), do_sample=False, temperature=1.0, top_p=1.0,
-                                max_new_tokens=72, pad_token_id=tok.eos_token_id, use_cache=True)
+                                max_new_tokens=MAX_NEW_TOKENS, pad_token_id=tok.eos_token_id, use_cache=True)
         answers.append(tok.decode(result[0, ids.shape[1]:], skip_special_tokens=True).strip())
     return answers
 
@@ -117,13 +125,16 @@ def start():
 
 def train_cpt(model, tok):
     callback = LossLog()
+    data = Windows("train")
+    steps = CPT_EPOCHS * len(data)
     args = TrainingArguments(output_dir=str(CACHE / "trainer"), per_device_train_batch_size=1,
-                             max_steps=32, learning_rate=3e-5, warmup_steps=3, lr_scheduler_type="cosine",
+                             max_steps=steps, learning_rate=CPT_LR, warmup_steps=steps // 20,
+                             lr_scheduler_type="cosine",
                              optim="adafactor", gradient_checkpointing=True,
                              gradient_checkpointing_kwargs={"use_reentrant": False}, logging_steps=1,
                              seed=SEED, data_seed=SEED, save_strategy="no", report_to="none",
                              dataloader_pin_memory=False, disable_tqdm=True, logging_nan_inf_filter=False)
-    trainer = Trainer(model=model, args=args, train_dataset=Windows("train"), callbacks=[callback])
+    trainer = Trainer(model=model, args=args, train_dataset=data, callbacks=[callback])
     trainer.train()
     if len(callback.points) != args.max_steps or not all(math.isfinite(x[1]) for x in callback.points):
         raise RuntimeError("Incomplete or non-finite CPT loss history")
@@ -131,7 +142,12 @@ def train_cpt(model, tok):
     tok.save_pretrained(CPT)
     save("cpt_loss.json", callback.points)
     fig, ax = plt.subplots(figsize=(7, 3))
-    ax.plot(*zip(*callback.points), linewidth=1.3, marker=".", color="#176b75")
+    steps_, losses = zip(*callback.points)
+    ax.plot(steps_, losses, linewidth=0.8, alpha=0.35, color="#176b75", label="per step")
+    k = 16
+    smooth = [sum(losses[max(0, i - k + 1):i + 1]) / len(losses[max(0, i - k + 1):i + 1]) for i in range(len(losses))]
+    ax.plot(steps_, smooth, linewidth=2, color="#c0392b", label=f"{k}-step moving mean")
+    ax.legend()
     ax.set(xlabel="Optimizer step", ylabel="Next-token cross-entropy", title="Continual pre-training on tax publications")
     fig.tight_layout()
     fig.savefig(RESULTS / "cpt_loss.png", dpi=150)
@@ -162,16 +178,16 @@ def adapter_control(model, tok):
         return save("adapter_off.json", {"domain": generate(model, tok, DOMAIN)})
 
 
-def sft():
+def train_adapter(name, tok):
     set_seed(SEED)
     release()
-    tok = AutoTokenizer.from_pretrained(CPT)
+    spec = ADAPTERS[name]
     base = prepare_model_for_kbit_training(quantized_cpt(), use_gradient_checkpointing=True,
                                            gradient_checkpointing_kwargs={"use_reentrant": False})
-    config = LoraConfig(r=8, lora_alpha=16, target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM",
-                        lora_dropout=0.0, bias="none")
+    config = LoraConfig(**spec, task_type="CAUSAL_LM", lora_dropout=0.05, bias="none")
     args = SFTConfig(output_dir=str(CACHE / "sft"), per_device_train_batch_size=1, per_device_eval_batch_size=1,
-                     gradient_accumulation_steps=4, num_train_epochs=2, learning_rate=2e-4, bf16=True,
+                     gradient_accumulation_steps=4, num_train_epochs=SFT_EPOCHS, learning_rate=2e-4, bf16=True,
+                     warmup_ratio=0.05, lr_scheduler_type="cosine",
                      max_length=256, completion_only_loss=True, logging_steps=1, save_strategy="no", report_to="none",
                      gradient_checkpointing_kwargs={"use_reentrant": False}, seed=SEED, data_seed=SEED,
                      disable_tqdm=True, dataset_num_proc=None, dataloader_pin_memory=False)
@@ -180,14 +196,31 @@ def sft():
     pre = trainer.evaluate()["eval_loss"]
     trainer.train()
     post = trainer.evaluate()["eval_loss"]
+    out = ROOT / "checkpoints" / f"adapter_{name}"
     trainer.model.peft_config["default"].base_model_name_or_path = CPT.relative_to(ROOT).as_posix()
-    trainer.model.save_pretrained(ADAPTER)
-    (ADAPTER / "README.md").unlink()
-    metrics = {"config": "A: NF4, r=8, alpha=16, q_proj/v_proj", "trainable": sum(
-        p.numel() for p in trainer.model.parameters() if p.requires_grad), "steps": trainer.state.global_step,
-        "eval_loss_before": pre, "eval_loss_after": post}
+    trainer.model.save_pretrained(out)
+    (out / "README.md").unlink(missing_ok=True)
+    loss = [[h["step"], h["loss"]] for h in trainer.state.log_history if "loss" in h]
+    metrics = {"config": f"{name}: NF4, r={spec['r']}, alpha={spec['lora_alpha']}, {'/'.join(spec['target_modules'])}",
+               "trainable": sum(p.numel() for p in trainer.model.parameters() if p.requires_grad),
+               "steps": trainer.state.global_step, "epochs": SFT_EPOCHS,
+               "eval_loss_before": pre, "eval_loss_after": post, "train_loss": loss}
     del trainer, base
     release()
-    adapter = PeftModel.from_pretrained(quantized_cpt(), ADAPTER)
-    adapter_control(adapter, tok)
-    return save("sft.json", {**metrics, "domain": generate(adapter, tok, DOMAIN)})
+    adapter = PeftModel.from_pretrained(quantized_cpt(), out)
+    metrics["domain"] = generate(adapter, tok, DOMAIN)
+    metrics["general"] = generate(adapter, tok, GENERAL)
+    return adapter, metrics
+
+
+def sft():
+    tok = AutoTokenizer.from_pretrained(CPT)
+    runs = {}
+    for name in ADAPTERS:
+        adapter, runs[name] = train_adapter(name, tok)
+        if name == next(iter(ADAPTERS)):
+            adapter_control(adapter, tok)
+        del adapter
+        release()
+    best = min(runs, key=lambda n: runs[n]["eval_loss_after"])
+    return save("sft.json", {**runs[best], "best": best, "adapters": runs})
